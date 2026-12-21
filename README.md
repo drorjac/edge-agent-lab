@@ -1,16 +1,17 @@
 # Edge Agent Lab
 
-**Three research engineering projects connecting sensor data, efficient on-device models, and tool-using AI systems.**
+**Four research engineering projects connecting sensor data, efficient on-device models, and tool-using AI systems.**
 
 This repository asks a concrete question: how do you turn imperfect sensor data into a small deployable model, and make the engineering decisions reproducible enough for an agent to help?
 
-The projects share real smartphone accelerometer and gyroscope recordings, a versioned data pipeline, and one evaluation protocol. Each has its own runnable entry point and engineering focus.
+Projects 01–03 share real smartphone accelerometer and gyroscope recordings, a versioned data pipeline, and one evaluation protocol. Project 04 is self-contained, with its own shared core, simulator and data (synthetic streams and MovieLens-1M). Each project has its own runnable entry point and engineering focus.
 
 | Project | What it builds | Main evidence |
 |---|---|---|
 | [01 · Edge Sense](projects/01-edge-sense/README.md) | Multistream activity recognition, distillation, partial INT8, Core ML, simulation-to-real transfer | Subject-held-out accuracy, calibration, robustness, package size, measured latency |
 | [02 · Data Steward](projects/02-data-steward/README.md) | A data engineering agent with retrieval, typed tools, SQLite provenance, and optional local semantic intent routing | Golden task evaluation, retrieval relevance, incident audits, complete tool traces |
 | [03 · Edge Pilot](projects/03-edge-pilot/README.md) | An adaptive planner–runner–critic workflow for constrained model selection and shadow monitoring | Hard deployment gates, Pareto frontier, budget accounting, explicit infeasibility |
+| [04 · Applied ML evaluation](projects/04-applied-ml-eval/README.md) | Tool-using agents (scripted, PPO, LLM) operating a simulated network under misleading telemetry, prompt injection in tool outputs and distribution shift; long-term user profiles from noisy event streams (BPR-MF, SASRec, text profiles) with robustness to noise and fake users | Paired success rates with exact tests, failure-mode taxonomy, injection read-vs-followed, time-split NDCG/Recall, calibration, cold start, attacked-item exposure |
 
 ## Learn from zero
 
@@ -107,7 +108,7 @@ while the policy controls tool choices and arguments. The optional Qwen planner 
 
 ```text
 src/edge_agent_lab/      Shared typed data, models, agents, metrics, CLI, reports
-projects/               Three project guides and native deployment example
+projects/               Four project guides and native deployment example
 configs/                Full-study configuration, deployment objective, golden tasks
 scripts/                Reproducible study and local-model evaluation entry points
 tests/                  Data leakage, drift, injection boundaries, training, selection
