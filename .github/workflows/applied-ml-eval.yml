@@ -1,8 +1,11 @@
-name: CI
+name: applied-ml-eval
 
+# CI for projects/04-applied-ml-eval only (shared core + agentic_ops + noisy_profiles).
 on:
   push:
+    paths: ["projects/04-applied-ml-eval/**", ".github/workflows/applied-ml-eval.yml"]
   pull_request:
+    paths: ["projects/04-applied-ml-eval/**", ".github/workflows/applied-ml-eval.yml"]
 
 jobs:
   test:
@@ -12,16 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
-        project: [core, sensor_eval, agentic_ops, noisy_profiles]
+        project: [core, agentic_ops, noisy_profiles]
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: projects/04-applied-ml-eval/${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
       - name: Install (CPU only; no API SDKs, no keys; models are scripted mocks)
         run: |
           if [ -f requirements-ci.txt ]; then pip install -r requirements-ci.txt; fi

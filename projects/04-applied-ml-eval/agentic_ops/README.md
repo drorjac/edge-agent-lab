@@ -217,7 +217,7 @@ claim about real networks.
 - **The LLM result is small.**
   - One local 3B model, greedy decoding, 4 episodes per condition (about 13 min each on a laptop CPU).
   - The CIs are wide; it shows failure modes, not a ranking against other LLMs.
-  - No API model was run (no key). The adapters are shared with `sensor_eval` and tested only with
+  - No API model was run (no key). The adapters are shared with [sensor_reasoning](https://github.com/drorjac/FieldSense/tree/main/projects/llm_eval/sensor_reasoning) and tested only with
     fakes.
 - **The text mocks are not LLMs.** They are scripted behaviours used to check that each adversarial
   condition catches what it targets.
