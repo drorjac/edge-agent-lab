@@ -23,7 +23,7 @@ python -m pip install -e '.[dev]'
 ## Full workflow
 
 ```bash
-python scripts/run_all.py --config configs/overnight.yaml --apple --external
+python scripts/run_all.py --config configs/study.yaml --apple --external
 # Optional local LLM inference requires its extra; approximately 1.1 GB model.
 uv pip install -e '.[local-llm]'
 python scripts/evaluate_intent_router.py
