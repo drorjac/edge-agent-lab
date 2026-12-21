@@ -16,7 +16,7 @@ from edge_agent_lab.common import read_json, write_json
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/overnight.yaml")
+    parser.add_argument("--config", default="configs/study.yaml")
     parser.add_argument("--local-llm", action="store_true")
     parser.add_argument("--apple", action="store_true")
     parser.add_argument("--external", action="store_true")

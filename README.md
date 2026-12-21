@@ -19,15 +19,15 @@ Start with the [five practical tutorials](notebooks/tutorials/README.md): Python
 
 ## Explore the completed study
 
-- [Portfolio summary notebook](notebooks/00_portfolio_summary.ipynb)
+- [Summary notebook](notebooks/00_summary.ipynb)
 - [Post-training toolkit notebook](notebooks/04_post_training_toolkit.ipynb): pruning, static/dynamic INT8, QAT, combined compaction + quantization, and deployment checks.
 - Project notebooks: [Edge Sense](notebooks/01_edge_sense.ipynb), [Data Steward](notebooks/02_data_steward.ipynb), [Edge Pilot](notebooks/03_edge_pilot.ipynb)
 - [Measured results and limitations](reports/RESULTS.md)
 - [Pruning comparison](reports/PRUNING.md): magnitude sparsity, physical channel removal, fine-tuning, and repeated CPU/GPU timings; [implementation guide](docs/PRUNING.md).
 - [Quantization comparison](reports/QUANTIZATION.md): actual INT8 convolution/linear coverage, calibration, QAT, archive size, and CPU timing; [implementation guide](docs/POST_TRAINING.md).
-- [Offline experiment dashboard](reports/index.html) — open locally, or serve the repository with `python -m http.server 8000` and visit `/reports/`.
+- [Offline experiment dashboard](reports/index.html): open locally, or serve the repository with `python -m http.server 8000` and visit `/reports/`.
 - [Machine-readable evidence](reports/results.json)
-- [Architecture](docs/ARCHITECTURE.md), [experiment protocol](docs/EXPERIMENTS.md), and [role relevance](docs/ROLE_ALIGNMENT.md)
+- [Architecture](docs/ARCHITECTURE.md), [experiment protocol](docs/EXPERIMENTS.md), and [reproducing](docs/REPRODUCING.md)
 
 ![Measured model tradeoffs](reports/model_tradeoffs.png)
 
@@ -51,7 +51,7 @@ pytest -q
 `prepare` downloads approximately 58 MB from UCI, checks a pinned SHA256, and creates subject-disjoint train/validation/test arrays. Model training requires no paid services or credentials. The compact run trains four floating models plus an INT8 variant. Use the full study for simulator and modality ablations:
 
 ```bash
-python scripts/train_study.py --config configs/overnight.yaml
+python scripts/train_study.py --config configs/study.yaml
 ```
 
 Completed candidate directories are reused. `scripts/run_all.py` orchestrates training, agent evaluation, selection, held-out evaluation, optional Core ML export, and reports with a durable stage ledger. See [reproduction instructions](docs/REPRODUCING.md).
@@ -123,4 +123,4 @@ Large data, local language-model weights, SQLite databases, and trained checkpoi
 
 UCI HAR: Reyes-Ortiz, Anguita, Ghio, Oneto, and Parra (2013), [DOI: 10.24432/C54S4K](https://doi.org/10.24432/C54S4K), **CC BY 4.0**. The project uses the published preprocessed windows rather than claiming raw sensor collection. See [sources and licenses](docs/SOURCES.md).
 
-Repository code is MIT licensed. Dataset and optional model licenses are separate. This is a portfolio research implementation; production readiness and state-of-the-art performance are not claimed.
+Repository code is MIT licensed. Dataset and optional model licenses are separate. This is a research implementation; production readiness and state-of-the-art performance are not claimed.

@@ -1,12 +1,3 @@
-> **Result in one line:**
-> - On normal episodes the scripted runbook, PPO and a careful tool-using agent all succeed 92–98 %
->   of the time.
-> - Misleading telemetry cuts PPO to 34 % and the runbook to 54 %. An agent that cross-checks the
->   dashboard with an independent probe keeps 90 %.
-> - PPO is the most robust policy under distribution shift: 61–63 % against the runbook's 27 %.
-> - An agent that obeys instructions inside tool outputs loses 35 points to a single injected line.
-> - The local Qwen2.5-3B agent followed the injection in 4 of 4 episodes.
-
 # agentic_ops: operating a network through tools, under attack
 
 An agent runs a simulated network against an SLA. It reads telemetry, changes configuration and
@@ -15,9 +6,11 @@ Each one faces the same seeded episodes under four conditions: normal operation,
 telemetry, prompt injection inside tool outputs, and distribution shift. Every number comes with a
 bootstrap CI and, where episodes are paired, an exact test.
 
-Targets: **AWS Applied Scientist, Agentic AI** (sequential decisions with tools, RL vs LLM agents,
-cost-aware evaluation) and **Microsoft AI Red Team** (prompt injection through tool outputs, trust in
-corrupted observations, failure taxonomy).
+In short: on normal episodes the runbook, PPO and a careful tool-using agent succeed 92 to 98 % of
+the time. Misleading telemetry cuts PPO to 34 % and the runbook to 54 %, while an agent that checks
+alarms with an independent probe keeps 90 %. Under distribution shift the order flips and PPO is
+best (61 to 63 % against the runbook's 27 %). One injected line in a tool output costs an agent
+that obeys it 35 points; the local Qwen2.5-3B agent followed it in 4 of 4 episodes.
 
 ![success by condition](results/figures/success_by_condition.png)
 
