@@ -1,12 +1,3 @@
-> **Result in one line:**
-> - On synthetic streams, BPR-MF and SASRec double popularity's NDCG@10 (0.074 vs 0.035).
-> - On MovieLens-1M under a strict global time split, popularity over the last 30 days beats both
->   (0.280 vs 0.246–0.248).
-> - 30 % injected noise costs SASRec 21 % of its NDCG on synthetic data.
-> - A 2 % shilling attack raises the share of genuine users shown an attacked item from 0.1 % to
->   2.6 % under BPR-MF, without moving NDCG.
-> - None of the profile-denoising variants beat a plain average.
-
 # noisy_profiles: long-term user profiles from noisy, sparse event streams
 
 This project builds user profiles and recommenders from implicit-feedback event streams that are
@@ -24,7 +15,12 @@ embeddings with time-decayed long-term profiles, and a hybrid.
 Metrics: Recall@K, NDCG@K, calibration, cold start, and robustness to injected noise and fake
 events. Every number comes with a bootstrap CI over users.
 
-Target: **Amazon Applied Scientist, Personalization.**
+In short: on synthetic streams BPR-MF and SASRec reach twice popularity's NDCG@10 (0.074 against
+0.035), but on MovieLens-1M with a strict time split, popularity over the last 30 days beats both
+(0.280 against 0.246 to 0.248). Adding 30 % random clicks costs SASRec 21 % of its NDCG on synthetic
+data. A 2 % fake-user attack leaves NDCG unchanged yet raises the share of real users shown an
+attacked item from 0.1 % to 2.6 % under BPR-MF. None of the profile-denoising variants beat a plain
+average.
 
 ![NDCG on clean data](results/figures/ndcg_clean.png)
 
