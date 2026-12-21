@@ -4,7 +4,7 @@ New to the theory? Begin with the [practical tutorial course](tutorials/README.m
 
 Read in this order:
 
-1. [Portfolio summary](00_portfolio_summary.ipynb): how the three projects connect, measured highlights, and evidence limits.
+1. [Summary](00_summary.ipynb): how the three projects connect, measured highlights, and evidence limits.
 2. [Edge Sense](01_edge_sense.ipynb): data splits, compression, simulation-to-real comparison, and deployment parity.
 3. [Data Steward](02_data_steward.ipynb): agent ablations, strict regression results, tool traces, and failure analysis.
 4. [Edge Pilot](03_edge_pilot.ipynb): constraint checks, trained candidates, infeasibility, and shadow monitoring.
@@ -20,7 +20,7 @@ From the repository root, with Python 3.11 or 3.12:
 
 ```bash
 uv pip install -e '.[notebooks]'
-jupyter lab notebooks/00_portfolio_summary.ipynb
+jupyter lab notebooks/00_summary.ipynb
 ```
 
 Select the installed project environment as the notebook kernel, then **Restart
