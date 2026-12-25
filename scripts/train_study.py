@@ -17,4 +17,5 @@ run_edge(
     config["seeds"],
     config["epochs"],
     config["extended"],
+    config.get("device", "cpu"),
 )

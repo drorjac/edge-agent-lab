@@ -14,6 +14,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from .common import environment, read_json, seed_everything, sha256, write_json
 from .data import Split, corrupt, ensure_data, load_split, normalization, simulate
+from .inference import resolve_device
 from .metrics import benchmark, classification, predict, subject_bootstrap
 from .models import SensorNet, load_model, save_model
 
@@ -30,17 +31,21 @@ def train_model(
     augment: bool = False,
     learning_rate: float = 0.001,
     resume_weights: Path | None = None,
+    device: str = "cpu",
 ) -> dict:
+    """Train on ``device`` (auto, cpu, cuda, mps); the model ends on the CPU, where it is timed."""
+    run_on = resolve_device(device)
     out.mkdir(parents=True, exist_ok=True)
-    seed_everything(seed)
+    seed_everything(seed, device=run_on.type)
     if resume_weights:
         model.load_state_dict(load_model(resume_weights).state_dict())
     # Statistics belong only to this run's training split, including fine-tuning.
     mean, scale = normalization(train.x)
     model.mean.copy_(torch.from_numpy(mean))
     model.scale.copy_(torch.from_numpy(scale))
+    model.to(run_on)
     if teacher:
-        teacher.eval()
+        teacher.to(run_on).eval()
     generator = torch.Generator().manual_seed(seed)
     loader = DataLoader(
         TensorDataset(torch.from_numpy(train.x), torch.from_numpy(train.y)),
@@ -61,6 +66,7 @@ def train_model(
                 x = x * (1 + 0.12 * torch.randn(len(x), 9, 1)) + 0.015 * torch.randn_like(x)
                 if torch.rand(()) < 0.15:
                     x[:, 3:6] = 0
+            x, y = x.to(run_on), y.to(run_on)
             optimizer.zero_grad(set_to_none=True)
             logits = model(x)
             loss = F.cross_entropy(logits, y)
@@ -98,12 +104,17 @@ def train_model(
             )
         write_json(out / "history.json", history)
     model.load_state_dict(best_state)
+    if run_on.type != "cpu":
+        best_state = model.cpu().state_dict()
+        if teacher:
+            teacher.cpu()
     model.eval()
     torch.save({"config": model.config(), "state": best_state}, out / "model.pt")
     result = {
         "name": out.name,
         "seed": seed,
         "epochs": epochs,
+        "training_device": str(run_on),
         "augment": augment,
         "distillation": teacher is not None,
         "parameters": sum(p.numel() for p in model.parameters()),
@@ -120,11 +131,19 @@ def train_model(
 
 
 def run_edge(
-    data_root: Path, output: Path, seeds: list[int], epochs: int = 40, extended: bool = True
+    data_root: Path,
+    output: Path,
+    seeds: list[int],
+    epochs: int = 40,
+    extended: bool = True,
+    device: str = "cpu",
 ) -> dict:
+    device = str(resolve_device(device))
     manifest = ensure_data(data_root)
     output.mkdir(parents=True, exist_ok=True)
     spec = {"epochs": epochs, "dataset_sha256": manifest["archive_sha256"], "protocol": 1}
+    if device != "cpu":  # CPU studies keep the specification they were saved with
+        spec["device"] = device
     spec_path = output / "study_spec.json"
     if spec_path.exists() and read_json(spec_path) != spec:
         raise ValueError("Study protocol changed; choose a new output directory")
@@ -165,6 +184,7 @@ def run_edge(
                     epochs=epochs,
                     teacher=teacher,
                     augment=augmented,
+                    device=device,
                 )
             results.append(result)
         if extended:
@@ -181,6 +201,7 @@ def run_edge(
                         folder,
                         seed=seed,
                         epochs=max(10, epochs // 2),
+                        device=device,
                     )
                 results.append(read_json(folder / "result.json"))
             # Compare scratch vs pretraining using the same small labeled real-data subset.
@@ -204,6 +225,7 @@ def run_edge(
                         seed=seed,
                         epochs=epochs,
                         resume_weights=resume,
+                        device=device,
                     )
                 results.append(read_json(folder / "result.json"))
         # Real integer kernels for Linear layers; convolution remains floating point.
