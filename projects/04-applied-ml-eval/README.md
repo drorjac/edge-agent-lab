@@ -41,6 +41,13 @@ make run-all      # each project's offline smoke run
 CI (`.github/workflows/applied-ml-eval.yml` at the repository root) runs lint, type checks, tests and the
 smoke run for `core` and both projects on Python 3.10 and 3.12.
 
+## GPU
+
+Nothing needs a GPU. Local language models use one when it is there (NVIDIA, then Apple). The recommenders use an
+NVIDIA GPU when there is one, and PPO runs on the CPU unless its config says `device: cuda`, because its network is
+small and the simulator runs on the CPU. `LABCORE_DEVICE=cpu` (or `gpu`) overrides the recommenders and PPO; see
+[`core/src/labcore/device.py`](core/src/labcore/device.py).
+
 ## Licence
 
 MIT (the repository's `LICENSE`). Third-party data keeps its own licence; see each project's README.

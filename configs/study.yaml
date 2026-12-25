@@ -2,5 +2,6 @@
 seeds: [7, 23, 42]
 epochs: 40
 extended: true
+device: cpu  # auto, cuda or mps train on a GPU; the saved reports used the CPU
 data_root: data/har
 output: artifacts/edge

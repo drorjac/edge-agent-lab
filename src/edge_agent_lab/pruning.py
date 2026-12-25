@@ -91,9 +91,11 @@ def compact_channels(source: SensorNet, width: int) -> tuple[SensorNet, dict]:
     }
 
 
-def finetune(model, train, val, epochs: int, seed: int) -> list[dict]:
+def finetune(model, train, val, epochs: int, seed: int, device: str = "cpu") -> list[dict]:
     """Keep pruning masks active through optimization; choose epochs on validation only."""
-    seed_everything(seed)
+    target = resolve_device(device)
+    seed_everything(seed, device=target.type)
+    model.to(target)
     loader = DataLoader(
         TensorDataset(torch.from_numpy(train.x), torch.from_numpy(train.y)),
         batch_size=128,
@@ -108,7 +110,7 @@ def finetune(model, train, val, epochs: int, seed: int) -> list[dict]:
         model.train()
         for x, y in loader:
             optimizer.zero_grad(set_to_none=True)
-            loss = nn.functional.cross_entropy(model(x), y)
+            loss = nn.functional.cross_entropy(model(x.to(target)), y.to(target))
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5)
             optimizer.step()
@@ -117,6 +119,7 @@ def finetune(model, train, val, epochs: int, seed: int) -> list[dict]:
         if metrics["macro_f1"] > best:
             best, best_state = metrics["macro_f1"], copy.deepcopy(model.state_dict())
     model.load_state_dict(best_state)
+    model.cpu()
     # Refresh the pruning pre-hook after restoring weight_orig and masks.
     predict(model, val.x[:1])
     return history
@@ -156,7 +159,9 @@ def repeat_timings(candidates: list[dict], x: np.ndarray, seed: int, rounds: int
             summary["summary"] = "median across interleaved post-training timing rounds"
 
 
-def run_study(checkpoint: Path, data_root: Path, output: Path, epochs=5, seed=7) -> dict:
+def run_study(
+    checkpoint: Path, data_root: Path, output: Path, epochs=5, seed=7, device: str = "cpu"
+) -> dict:
     if epochs < 0:
         raise ValueError("epochs must be nonnegative")
     seed_everything(seed)
@@ -197,7 +202,7 @@ def run_study(checkpoint: Path, data_root: Path, output: Path, epochs=5, seed=7)
         elif spec:
             model, details = compact_channels(model, spec[1])
         before = classification(val.y, predict(model, val.x))
-        history = finetune(model, train, val, tuning_epochs, seed) if tuning_epochs else []
+        history = finetune(model, train, val, tuning_epochs, seed, device) if tuning_epochs else []
         # Removing reparameterization preserves zeros; dense storage remains dense.
         remove_masks(model)
         path = output / name / "model.pt"
@@ -255,7 +260,10 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=Path("reports/pruning.json"))
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="cpu")
     args = parser.parse_args()
-    result = run_study(args.checkpoint, args.data_root, args.output, args.epochs, args.seed)
+    result = run_study(
+        args.checkpoint, args.data_root, args.output, args.epochs, args.seed, args.device
+    )
     write_json(args.report, result)
     print("Selected using validation only:", result["selected"])

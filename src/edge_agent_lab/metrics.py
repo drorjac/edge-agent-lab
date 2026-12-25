@@ -29,10 +29,15 @@ def classification(y: np.ndarray, probabilities: np.ndarray) -> dict:
 
 @torch.inference_mode()
 def predict(model, x: np.ndarray, batch: int = 256) -> np.ndarray:
+    """Class probabilities, computed where the model's weights are."""
     model.eval()
-    return torch.cat(
-        [model(torch.from_numpy(x[i : i + batch])).softmax(1) for i in range(0, len(x), batch)]
-    ).numpy()
+    weight = next(model.parameters(), None)  # converted INT8 graphs have none and run on the CPU
+    device = weight.device if weight is not None else torch.device("cpu")
+    outputs = [
+        model(torch.from_numpy(x[i : i + batch]).to(device)).softmax(1).cpu()
+        for i in range(0, len(x), batch)
+    ]
+    return torch.cat(outputs).numpy()
 
 
 @torch.inference_mode()

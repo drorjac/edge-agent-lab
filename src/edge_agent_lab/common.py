@@ -40,12 +40,14 @@ def read_json(path: Path) -> Any:
     return json.loads(path.read_text())
 
 
-def seed_everything(seed: int, threads: int = 4) -> None:
+def seed_everything(seed: int, threads: int = 4, device: str = "cpu") -> None:
+    """Seed every generator. Strict determinism holds on the CPU; on a GPU, operations without a
+    deterministic kernel (such as the backward pass of adaptive pooling on CUDA) warn instead."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
-    torch.use_deterministic_algorithms(True)
+    torch.use_deterministic_algorithms(True, warn_only=device != "cpu")
 
 
 def environment() -> dict:

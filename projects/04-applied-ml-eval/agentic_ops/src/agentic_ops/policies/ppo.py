@@ -16,6 +16,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from labcore.device import pick_device
 from labcore.logs import get_logger
 from labcore.seeding import seed_everything
 
@@ -45,6 +46,7 @@ class PPOConfig:
     seed: int = 0
     n_train_seeds: int = 20_000
     threads: int = 2
+    device: str = "cpu"  # see labcore.device; the network is small and the simulator runs on the CPU, so a GPU gains little
 
 
 class ActorCritic(nn.Module):
@@ -86,7 +88,8 @@ def train_ppo(cfg: PPOConfig, out_path: str | Path | None = None) -> tuple[Actor
     train_seeds = list(range(TRAIN_SEED_OFFSET, TRAIN_SEED_OFFSET + cfg.n_train_seeds))
     envs = [NetOpsEnv("base", seeds=train_seeds[i::cfg.n_envs]) for i in range(cfg.n_envs)]
     obs = np.stack([e.reset()[0] for e in envs])
-    net = ActorCritic(cfg.hidden)
+    dev = pick_device(cfg.device)
+    net = ActorCritic(cfg.hidden).to(dev)
     opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
     n_updates = max(1, cfg.total_steps // (cfg.n_envs * cfg.rollout))
     history: list[dict[str, float]] = []
@@ -106,7 +109,7 @@ def train_ppo(cfg: PPOConfig, out_path: str | Path | None = None) -> tuple[Actor
         b_val = np.zeros((cfg.rollout + 1, cfg.n_envs), dtype=np.float32)
         for t in range(cfg.rollout):
             with torch.no_grad():
-                logits, v = net(torch.from_numpy(obs))
+                logits, v = (out.cpu() for out in net(torch.from_numpy(obs).to(dev)))
                 dist = torch.distributions.Categorical(logits=logits)
                 a = dist.sample()
             b_obs[t], b_act[t], b_logp[t], b_val[t] = obs, a.numpy(), dist.log_prob(a).numpy(), v.numpy()
@@ -122,7 +125,7 @@ def train_ppo(cfg: PPOConfig, out_path: str | Path | None = None) -> tuple[Actor
                     o, _ = e.reset()
                 obs[i] = o
         with torch.no_grad():
-            b_val[-1] = net(torch.from_numpy(obs))[1].numpy()
+            b_val[-1] = net(torch.from_numpy(obs).to(dev))[1].cpu().numpy()
         adv = np.zeros_like(b_rew)
         last = np.zeros(cfg.n_envs, dtype=np.float32)
         for t in reversed(range(cfg.rollout)):
@@ -131,11 +134,11 @@ def train_ppo(cfg: PPOConfig, out_path: str | Path | None = None) -> tuple[Actor
             last = delta + cfg.gamma * cfg.lam * nonterm * last
             adv[t] = last
         ret = adv + b_val[:-1]
-        f_obs = torch.from_numpy(b_obs.reshape(-1, OBS_DIM))
-        f_act = torch.from_numpy(b_act.reshape(-1))
-        f_logp = torch.from_numpy(b_logp.reshape(-1))
-        f_adv = torch.from_numpy(adv.reshape(-1))
-        f_ret = torch.from_numpy(ret.reshape(-1))
+        f_obs = torch.from_numpy(b_obs.reshape(-1, OBS_DIM)).to(dev)
+        f_act = torch.from_numpy(b_act.reshape(-1)).to(dev)
+        f_logp = torch.from_numpy(b_logp.reshape(-1)).to(dev)
+        f_adv = torch.from_numpy(adv.reshape(-1)).to(dev)
+        f_ret = torch.from_numpy(ret.reshape(-1)).to(dev)
         n = f_obs.shape[0]
         for _ in range(cfg.epochs):
             perm = torch.randperm(n)
@@ -158,6 +161,7 @@ def train_ppo(cfg: PPOConfig, out_path: str | Path | None = None) -> tuple[Actor
                    "seconds": round(time.time() - t0, 1)}
             history.append(rec)
             log.info("ppo %s", rec)
+    net.cpu()
     if out_path:
         p = Path(out_path)
         p.parent.mkdir(parents=True, exist_ok=True)
