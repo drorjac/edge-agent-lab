@@ -54,6 +54,8 @@ pytest -q
 python scripts/train_study.py --config configs/study.yaml
 ```
 
+Training runs on the CPU by default, like the saved reports. To train on a GPU, add `--device auto` (or `cuda`, `mps`) to `edge-lab train` or `edge-prune`, or set `device:` in `configs/study.yaml`, and use a new output directory. Each result records its `training_device`. INT8 quantization and the latency figures always use the CPU.
+
 Completed candidate directories are reused. `scripts/run_all.py` orchestrates training, agent evaluation, selection, held-out evaluation, optional Core ML export, and reports with a durable stage ledger. See [reproduction instructions](docs/REPRODUCING.md).
 
 For optional GPU inference after training, run `edge-infer --checkpoint artifacts/edge/seed-7/distilled/model.pt --device auto --batch-size 64`. It selects CUDA, Apple MPS, or CPU and compares predictions against CPU. Use `--device cuda` to require NVIDIA hardware and a compatible CUDA-enabled PyTorch installation. See the [notebook guide](notebooks/README.md) for setup and timing details.

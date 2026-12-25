@@ -20,6 +20,7 @@ def main():
     train.add_argument("--output", type=Path, default=Path("artifacts/edge"))
     train.add_argument("--seeds", type=int, nargs="+", default=[7])
     train.add_argument("--epochs", type=int, default=40)
+    train.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="cpu")
     train.add_argument(
         "--compact", action="store_true", help="Skip simulator and modality ablations"
     )
@@ -88,7 +89,9 @@ def main():
 
         if args.epochs < 1:
             parser.error("--epochs must be positive")
-        result = run_edge(args.data_root, args.output, args.seeds, args.epochs, not args.compact)
+        result = run_edge(
+            args.data_root, args.output, args.seeds, args.epochs, not args.compact, args.device
+        )
     elif args.command == "evaluate":
         from .training import evaluate_test
 

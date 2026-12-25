@@ -16,6 +16,7 @@ import pandas as pd
 import torch
 from torch import nn
 
+from labcore.device import pick_device
 from labcore.logs import get_logger
 from labcore.seeding import seed_everything
 
@@ -57,10 +58,11 @@ class SASRec(Recommender):
 
     def __init__(self, maxlen: int = 50, dim: int = 64, heads: int = 2, blocks: int = 2, dropout: float = 0.2,
                  epochs: int = 40, lr: float = 1e-3, batch: int = 128, patience: int = 4, seed: int = 0,
-                 threads: int = 2, steps_per_epoch: int = 100):
+                 threads: int = 2, steps_per_epoch: int = 100, device: str = "auto"):
         self.maxlen, self.dim, self.heads, self.blocks, self.dropout = maxlen, dim, heads, blocks, dropout
         self.epochs, self.lr, self.batch, self.patience, self.seed, self.threads = epochs, lr, batch, patience, seed, threads
         self.steps_per_epoch = steps_per_epoch
+        self.device = device  # see labcore.device
 
     def _pad(self, items: np.ndarray) -> np.ndarray:
         s = np.zeros(self.maxlen, dtype=np.int64)
@@ -73,7 +75,8 @@ class SASRec(Recommender):
         torch.set_num_threads(self.threads)
         seed_everything(self.seed)
         rng = np.random.default_rng(self.seed)
-        self.net = _Net(ds.n_items, self.maxlen, self.dim, self.heads, self.blocks, self.dropout)
+        dev = pick_device(self.device)
+        self.net = _Net(ds.n_items, self.maxlen, self.dim, self.heads, self.blocks, self.dropout).to(dev)
         opt = torch.optim.Adam(self.net.parameters(), lr=self.lr, betas=(0.9, 0.98))
         seqs = [g.item.to_numpy() for _, g in train.sort_values("ts", kind="stable").groupby("user", sort=False)]
         seqs = [s for s in seqs if len(s) >= 2]
@@ -93,6 +96,7 @@ class SASRec(Recommender):
                 inp = torch.as_tensor(np.stack(rows_in))
                 pos = torch.as_tensor(np.stack(rows_pos))
                 neg = torch.as_tensor(avail[rng.integers(0, len(avail), size=tuple(pos.shape))] + 1) * (pos > 0)
+                inp, pos, neg = inp.to(dev), pos.to(dev), neg.to(dev)
                 h = self.net(inp)
                 ps = (h * self.net.item(pos)).sum(-1)
                 ns = (h * self.net.item(neg)).sum(-1)
@@ -129,7 +133,7 @@ class SASRec(Recommender):
         W = self.net.item.weight[1:].detach()
         with torch.no_grad():
             for b in range(0, len(users), 512):
-                h = self.net(torch.as_tensor(np.stack(seqs[b:b + 512])))[:, -1]
-                out[b:b + 512] = (h @ W.T).numpy()
+                h = self.net(torch.as_tensor(np.stack(seqs[b:b + 512])).to(W.device))[:, -1]
+                out[b:b + 512] = (h @ W.T).cpu().numpy()
         out[~np.asarray(has)] = pop / pop.max()  # no history at all: popularity
         return out

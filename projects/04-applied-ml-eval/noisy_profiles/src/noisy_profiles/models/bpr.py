@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import torch
 
+from labcore.device import pick_device
 from labcore.logs import get_logger
 from labcore.seeding import seed_everything
 
@@ -27,9 +28,10 @@ class BPRMF(Recommender):
     name = "bpr_mf"
 
     def __init__(self, dim: int = 64, epochs: int = 30, lr: float = 0.01, reg: float = 1e-5, batch: int = 4096,
-                 patience: int = 3, seed: int = 0):
+                 patience: int = 3, seed: int = 0, device: str = "auto"):
         self.dim, self.epochs, self.lr, self.reg = dim, epochs, lr, reg
         self.batch, self.patience, self.seed = batch, patience, seed
+        self.device = device  # see labcore.device
 
     def fit(self, ds: Dataset, train: pd.DataFrame, val: Any | None = None) -> None:
         seed_everything(self.seed)
@@ -38,6 +40,9 @@ class BPRMF(Recommender):
         self.V = torch.nn.Embedding(ds.n_items, self.dim)
         for e in (self.U, self.V):
             torch.nn.init.normal_(e.weight, std=0.1, generator=g)
+        dev = pick_device(self.device)
+        self.U.to(dev)
+        self.V.to(dev)
         self.seen_users = set(train.user.unique().tolist())
         pairs = train[["user", "item"]].drop_duplicates().to_numpy().copy()
         users = torch.as_tensor(pairs[:, 0])
@@ -51,7 +56,7 @@ class BPRMF(Recommender):
                 idx = perm[s:s + self.batch]
                 u, i = users[idx], pos[idx]
                 j = avail[torch.randint(len(avail), (len(idx),), generator=g)]
-                eu, ei, ej = self.U(u), self.V(i), self.V(j)
+                eu, ei, ej = self.U(u.to(dev)), self.V(i.to(dev)), self.V(j.to(dev))
                 x = (eu * (ei - ej)).sum(-1)
                 l2 = (eu.pow(2).sum() + ei.pow(2).sum() + ej.pow(2).sum()) / len(idx)
                 loss = -torch.nn.functional.logsigmoid(x).mean() + self.reg * l2
@@ -72,8 +77,8 @@ class BPRMF(Recommender):
         self.best_val = best
 
     def score(self, users: np.ndarray, ctx: Context) -> np.ndarray:
-        V = self.V.weight.detach().numpy()
-        U = self.U.weight.detach().numpy()
+        V = self.V.weight.detach().cpu().numpy()
+        U = self.U.weight.detach().cpu().numpy()
         pop = popularity_scores(ctx.events, ctx.ds.n_items, ctx.t_now)
         out = np.empty((len(users), ctx.ds.n_items))
         for r, u in enumerate(users):
