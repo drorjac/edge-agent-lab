@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentic-ops"
 version = "0.1.0"
-description = "An agent operates a simulated network against an SLA through tools: scripted vs PPO vs LLM agents under adversarial conditions."
+description = "An agent operates a simulated network against an SLA through tools: scripted vs PPO vs LLM agents under stress conditions."
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [

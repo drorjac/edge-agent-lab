@@ -180,7 +180,7 @@ class NetworkSim:
         self.log: list[StepLog] = []
         self.cost = 0.0
         # keyed on the regime, not the condition: base / misleading / injection episodes of one seed differ
-        # only in the adversarial modification, which makes them paired comparisons
+        # only in the stress modification, which makes them paired comparisons
         regime = "shift" if scenario.condition == "shift" else "base"
         self.noise = rng_for("agentic_ops", "noise", scenario.seed, regime)
         self._truth = self._compute()

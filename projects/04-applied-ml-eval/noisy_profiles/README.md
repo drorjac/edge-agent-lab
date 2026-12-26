@@ -32,7 +32,7 @@ Offline recommender results are often inflated in three ways:
 - **One accuracy number** says nothing about who is served badly: new users, new items, or users
   whose interests get crowded out.
 
-A personalization system also has to hold up when part of its input is junk or adversarial. This
+A personalization system also has to hold up when part of its input is junk or misleading on purpose. This
 project measures each of these separately.
 
 ## Design
