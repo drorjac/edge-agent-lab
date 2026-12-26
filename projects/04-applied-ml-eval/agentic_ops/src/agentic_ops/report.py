@@ -53,7 +53,7 @@ def success_table(df: pd.DataFrame, n_boot: int) -> pd.DataFrame:
 
 
 def gap_table(df: pd.DataFrame, n_boot: int) -> pd.DataFrame:
-    """Success drop from base to each adversarial condition. misleading/injection use the same fault
+    """Success drop from base to each stress condition. misleading/injection use the same fault
     schedule as base for a seed (paired: McNemar + paired bootstrap). shift is a different scenario
     distribution, so its gap is unpaired (difference of two independent bootstrap means)."""
     rows = []

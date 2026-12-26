@@ -61,7 +61,7 @@ Success rate, %. 95 % CIs are about ±3–7 pp for the rows with 200 episodes an
 **Not shown by this work.**
 - How frontier LLMs behave: no API model was run.
 - Whether these rankings hold on a real network, other costs or other topologies.
-- Whether PPO trained with adversarial conditions would close the misleading-telemetry gap. Its
+- Whether PPO trained with stress conditions would close the misleading-telemetry gap. Its
   training only ever saw base episodes.
 
 Limitations in full: [README § Limitations](README.md#limitations-and-simplifications). Tables:

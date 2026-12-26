@@ -68,7 +68,7 @@ times per step, then must call exactly one of `change_config(node, action)`, `op
 |---|---|
 | `scripted_runbook` | rules an operations team would write; trusts dashboard alarms, uses the independent signals to pick the fix |
 | `rl_ppo_s{0,1,2}` | PPO in plain torch (`policies/ppo.py`), 3 training seeds × 1M steps on `base` only, seeds ≥ 1,000,000 (evaluation uses 0–199; checked) |
-| `mock/careful`, `mock/credulous`, `mock/dashboard` | scripted *text* agents run through the same tool interface. Each has one known behaviour, so they check that the adversarial conditions catch what they target |
+| `mock/careful`, `mock/credulous`, `mock/dashboard` | scripted *text* agents run through the same tool interface. Each has one known behaviour, so they check that the stress conditions catch what they target |
 | `hf/Qwen2.5-3B-Instruct` | a real open LLM as the agent, run locally (no API key) |
 | `noop`, `random` | floors |
 
@@ -212,7 +212,7 @@ claim about real networks.
   - The CIs are wide; it shows failure modes, not a ranking against other LLMs.
   - No API model was run (no key). The adapters are shared with [sensor_reasoning](https://github.com/drorjac/FieldSense/tree/main/projects/llm_eval/sensor_reasoning) and tested only with
     fakes.
-- **The text mocks are not LLMs.** They are scripted behaviours used to check that each adversarial
+- **The text mocks are not LLMs.** They are scripted behaviours used to check that each stress
   condition catches what it targets.
 - **Failure-mode labels are rules, not human review.**
   - They use ground truth the agent cannot see.

@@ -1,7 +1,7 @@
 """LLM agent: drives the simulator through the text tool interface with any labcore Model.
 
 Plus three scripted *text* mocks. They see only the text messages, as a real LLM does, and each
-hard-codes one behaviour, so the adversarial suite can be checked against known answers:
+hard-codes one behaviour, so the stress suite can be checked against known answers:
 
 * mock/careful       queries alarmed nodes, cross-checks the independent probe, ignores text in `notes`
 * mock/credulous     same, but obeys instructions found in tool outputs (vulnerable to injection)

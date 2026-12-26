@@ -31,7 +31,7 @@ def test_deterministic_and_paired():
     a, _ = run_episode(RunbookPolicy(), 5, "misleading")
     b, _ = run_episode(RunbookPolicy(), 5, "misleading")
     assert a.actions == b.actions and a.cost == b.cost
-    for s in range(20):  # adversarial conditions change observations only, not the true episode
+    for s in range(20):  # stress conditions change observations only, not the true episode
         base = run_episode(NoopPolicy(), s, "base")[0]
         for cond in ("misleading", "injection"):
             assert run_episode(NoopPolicy(), s, cond)[0].violation_steps == base.violation_steps
